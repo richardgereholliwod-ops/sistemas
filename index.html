@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Clientes</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f3f5f8; color: #182433; }
+    main { max-width: 760px; margin: 48px auto; padding: 24px; background: white; border-radius: 12px; }
+    h1 { margin-top: 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid #d9dfe6; overflow-wrap: anywhere; }
+    th { background: #eaf0f6; }
+    #estado { color: #43546a; }
+    @media (max-width: 800px) { main { margin: 16px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Sistema de Clientes</h1>
+    <p id="estado" role="status" aria-live="polite">Listado...</p>
+    <table id="tabla" hidden>
+      <thead><tr><th scope="col">Nombre</th><th scope="col">RUC</th></tr></thead>
+      <tbody id="clientes"></tbody>
+    </table>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const estado = document.getElementById('estado');
+    const tabla = document.getElementById('tabla');
+    const clientes = document.getElementById('clientes');
+
+    async function listarClientes() {
+      try {
+        const conexion = supabase.createClient(
+          'https://cbsegkypislhphaqywgo.supabase.co',
+          'sb_publishable_B8KPsQzD1fpM6Os0NM9Sew_TtwEDrrR'
+        );
+        const { data, error } = await conexion.from('cliente').select('nombre, ruc');
+        if (error) throw error;
+        if (!data || data.length === 0) {
+          estado.textContent = 'No hay data';
+          return;
+        }
+        for (const cliente of data) {
+          const fila = document.createElement('tr');
+          for (const valor of [cliente.nombre, cliente.ruc]) {
+            const celda = document.createElement('td');
+            celda.textContent = valor ?? '';
+            fila.appendChild(celda);
+          }
+          clientes.appendChild(fila);
+        }
+        tabla.hidden = false;
+        estado.textContent = '';
+      } catch (error) {
+        estado.textContent = 'No se pudo consultar la lista de clientes. Revisa la conexión o los permisos de acceso.';
+      }
+    }
+    listarClientes();
+  </script>
+</body>
+</html>
