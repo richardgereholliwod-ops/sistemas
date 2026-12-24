@@ -6,14 +6,21 @@
   <title>Sistema de Clientes</title>
   <style>
     body { font-family: system-ui, sans-serif; margin: 0; background: #f3f5f8; color: #182433; }
-    main { max-width: 760px; margin: 48px auto; padding: 24px; background: white; border-radius: 12px; }
+    * { box-sizing: border-box; }
+    main { max-width: 800px; margin: 48px auto; padding: 24px; background: white; border-radius: 12px; }
     h1 { margin-top: 0; }
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; padding: 12px; border-bottom: 1px solid #d9dfe6; overflow-wrap: anywhere; }
     th { background: #eaf0f6; }
+    .tabla-contenedor { overflow-x: auto; }
+    td:first-child, td:last-child { white-space: nowrap; }
+    tbody tr:nth-child(even) { background: #f7f9fc; }
     #estado { color: #43546a; }
     #detalle { white-space: pre-wrap; overflow-wrap: anywhere; color: #8b2635; }
-    @media (max-width: 800px) { main { margin: 16px; } }
+    @media (max-width: 800px) {
+      main { margin: 12px; padding: 16px; }
+      th, td { padding: 8px; font-size: 0.95rem; }
+    }
   </style>
 </head>
 <body>
@@ -21,10 +28,12 @@
     <h1>Sistema de Clientes</h1>
     <p id="estado" role="status" aria-live="polite">Listado...</p>
     <pre id="detalle" hidden></pre>
-    <table id="tabla" hidden>
-      <thead><tr><th scope="col">Nombre</th><th scope="col">RUC</th></tr></thead>
-      <tbody id="clientes"></tbody>
-    </table>
+    <div class="tabla-contenedor">
+      <table id="tabla" hidden>
+        <thead><tr><th scope="col">ID</th><th scope="col">Nombre</th><th scope="col">RUC</th></tr></thead>
+        <tbody id="clientes"></tbody>
+      </table>
+    </div>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -63,7 +72,9 @@
           'https://cbsegkypislhphaqywgo.supabase.co',
           'sb_publishable_B8KPsQzD1fpM6Os0NM9Sew_TtwEDrrR'
         );
-        const respuesta = await conexion.from('cliente').select('nombre, ruc');
+        const respuesta = await conexion.from('cliente')
+          .select('id, nombre, ruc')
+          .order('nombre', { ascending: true });
         const { data, error } = respuesta;
         if (error) {
           mostrarError(error, respuesta);
@@ -75,7 +86,7 @@
         }
         for (const cliente of data) {
           const fila = document.createElement('tr');
-          for (const valor of [cliente.nombre, cliente.ruc]) {
+          for (const valor of [cliente.id, cliente.nombre, cliente.ruc]) {
             const celda = document.createElement('td');
             celda.textContent = valor ?? '';
             fila.appendChild(celda);
