@@ -20,7 +20,7 @@
   <main>
     <h1>Sistema de Clientes</h1>
     <p id="estado" role="status" aria-live="polite">Listado...</p>
-    <p id="detalle" hidden></p>
+    <pre id="detalle" hidden></pre>
     <table id="tabla" hidden>
       <thead><tr><th scope="col">Nombre</th><th scope="col">RUC</th></tr></thead>
       <tbody id="clientes"></tbody>
@@ -33,14 +33,42 @@
     const clientes = document.getElementById('clientes');
     const detalle = document.getElementById('detalle');
 
+    function mostrarError(error, respuesta = {}) {
+      estado.textContent = 'No se pudo consultar la lista de clientes.';
+      const lineas = ['Detalle técnico'];
+      const campos = [
+        ['Estado HTTP', respuesta.status],
+        ['Descripción HTTP', respuesta.statusText],
+        ['Tipo', error?.name],
+        ['Código', error?.code],
+        ['Mensaje', error?.message || String(error)],
+        ['Detalles', error?.details],
+        ['Sugerencia', error?.hint]
+      ];
+      for (const [etiqueta, valor] of campos) {
+        if (valor !== undefined && valor !== null && valor !== '') {
+          lineas.push(etiqueta + ': ' + valor);
+        }
+      }
+      detalle.textContent = lineas.join('\n');
+      detalle.hidden = false;
+    }
+
     async function listarClientes() {
       try {
+        if (!globalThis.supabase?.createClient) {
+          throw new Error('No se pudo cargar la biblioteca de Supabase desde el CDN.');
+        }
         const conexion = supabase.createClient(
           'https://cbsegkypislhphaqywgo.supabase.co',
           'sb_publishable_B8KPsQzD1fpM6Os0NM9Sew_TtwEDrrR'
         );
-        const { data, error } = await conexion.from('cliente').select('nombre, ruc');
-        if (error) throw error;
+        const respuesta = await conexion.from('cliente').select('nombre, ruc');
+        const { data, error } = respuesta;
+        if (error) {
+          mostrarError(error, respuesta);
+          return;
+        }
         if (!data || data.length === 0) {
           estado.textContent = 'No hay data';
           return;
@@ -57,9 +85,7 @@
         tabla.hidden = false;
         estado.textContent = '';
       } catch (error) {
-        estado.textContent = 'No se pudo consultar la lista de clientes.';
-        detalle.textContent = 'Detalle técnico: ' + (error?.message || 'Error desconocido.');
-        detalle.hidden = false;
+        mostrarError(error);
       }
     }
     listarClientes();
