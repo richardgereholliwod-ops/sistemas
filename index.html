@@ -12,6 +12,7 @@
     th, td { text-align: left; padding: 12px; border-bottom: 1px solid #d9dfe6; overflow-wrap: anywhere; }
     th { background: #eaf0f6; }
     #estado { color: #43546a; }
+    #detalle { white-space: pre-wrap; overflow-wrap: anywhere; color: #8b2635; }
     @media (max-width: 800px) { main { margin: 16px; } }
   </style>
 </head>
@@ -19,6 +20,7 @@
   <main>
     <h1>Sistema de Clientes</h1>
     <p id="estado" role="status" aria-live="polite">Listado...</p>
+    <p id="detalle" hidden></p>
     <table id="tabla" hidden>
       <thead><tr><th scope="col">Nombre</th><th scope="col">RUC</th></tr></thead>
       <tbody id="clientes"></tbody>
@@ -29,6 +31,7 @@
     const estado = document.getElementById('estado');
     const tabla = document.getElementById('tabla');
     const clientes = document.getElementById('clientes');
+    const detalle = document.getElementById('detalle');
 
     async function listarClientes() {
       try {
@@ -54,7 +57,9 @@
         tabla.hidden = false;
         estado.textContent = '';
       } catch (error) {
-        estado.textContent = 'No se pudo consultar la lista de clientes. Revisa la conexión o los permisos de acceso.';
+        estado.textContent = 'No se pudo consultar la lista de clientes.';
+        detalle.textContent = 'Detalle técnico: ' + (error?.message || 'Error desconocido.');
+        detalle.hidden = false;
       }
     }
     listarClientes();
